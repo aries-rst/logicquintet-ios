@@ -9,6 +9,8 @@ final class Premium {
     private(set) var active: Bool
     private(set) var price: String?
     private var product: Product?
+    /// a purchase or a restore is running: Apple's sheet opens a few seconds after the tap, and every extra tap would queue one more sheet
+    private(set) var busy = false
     init(_ app: App) { self.app = app; active = app.store.get("premium") == "1"; AdManager.premium = active }
 
     func start() {
@@ -25,9 +27,16 @@ final class Premium {
         if manual { app.toast(own ? "⭐ " + app.t("premActive") : app.t("premNone")) }
     }
     /// "Restore purchase"
-    func restore() { Task { @MainActor in try? await AppStore.sync(); await refresh(true) } }
+    func restore() {
+        if busy { return }
+        busy = true; app.changed()
+        Task { @MainActor in try? await AppStore.sync(); await refresh(true); busy = false; app.changed() }
+    }
     func buy() {
+        if busy || active { return }
+        busy = true; app.changed()
         Task { @MainActor in
+            defer { busy = false; app.changed() }
             if product == nil { await load() }
             guard let p = product else { app.toast(app.t("premNA")); return }
             do {

@@ -194,7 +194,8 @@ struct PremiumScreen: View {
             Gap(12); Txt(app.t("premBody"), 17, p.ink).lineSpacing(5).start(app.t("premBody")).padding(18).card(p.night2, 18); Gap(14)
             if pr.active { Txt("⭐ " + app.t("premActive"), 18, p.gold, .bold) } else {
                 Btn(pr.price.map { app.t("premBuy").replacingOccurrences(of: "{p}", with: $0) } ?? app.t("premBuy0"), p, p.gold, p.onSand) { app.snd("b"); pr.buy() }
-                Gap(8); Btn(app.t("premRestore"), p) { app.snd("b"); pr.restore() }
+                    .opacity(pr.busy ? 0.45 : 1).overlay { if pr.busy { ProgressView().tint(p.ink) } }.allowsHitTesting(!pr.busy)
+                Gap(8); Btn(app.t("premRestore"), p) { app.snd("b"); pr.restore() }.opacity(pr.busy ? 0.45 : 1).allowsHitTesting(!pr.busy)
             }
             LegalLinks(app: app, p: p)
         }

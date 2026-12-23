@@ -64,11 +64,21 @@ private final class FullScreen: NSObject, FullScreenContentDelegate {
     func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) { closed(true) }
 }
 /// Banner for menu-type screens only (never during a game). Shows nothing while ads are off.
+/// The place is kept while the ad loads (so that buttons do not jump under a finger) and is given back when there is no ad.
 struct AdBanner: View {
     @ObservedObject var app: App
-    var body: some View { if AdManager.showsBanner { Banner().frame(width: 320, height: 50).frame(maxWidth: .infinity).padding(.vertical, 6) } }
+    @State private var none = false
+    var body: some View { if AdManager.showsBanner && !none { Banner { none = true }.frame(width: 320, height: 50).frame(maxWidth: .infinity).padding(.vertical, 6) } }
     private struct Banner: UIViewRepresentable {
-        func makeUIView(context: Context) -> BannerView { let v = BannerView(adSize: AdSizeBanner); v.adUnitID = AdManager.BANNER; v.rootViewController = AdManager.topVC(); v.load(Request()); return v }
+        let failed: () -> Void
+        func makeCoordinator() -> Watch { Watch(failed) }
+        func makeUIView(context: Context) -> BannerView { let v = BannerView(adSize: AdSizeBanner); v.adUnitID = AdManager.BANNER; v.rootViewController = AdManager.topVC(); v.delegate = context.coordinator; v.load(Request()); return v }
         func updateUIView(_ v: BannerView, context: Context) {}
+    }
+    private final class Watch: NSObject, BannerViewDelegate {
+        let failed: () -> Void; private var shown = false
+        init(_ f: @escaping () -> Void) { failed = f }
+        func bannerViewDidReceiveAd(_ bannerView: BannerView) { shown = true }
+        func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) { if !shown { failed() } }
     }
 }
