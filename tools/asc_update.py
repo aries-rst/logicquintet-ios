@@ -46,7 +46,7 @@ def fill(app, name):
     vs = call("GET", f"/v1/apps/{app}/appStoreVersions?filter[platform]=IOS&limit=5").get("data", [])
     v = next((x for x in vs if x["attributes"]["appStoreState"] in EDIT), None)
     if not v:
-        v = call("POST", "/v1/appStoreVersions", res("appStoreVersions", None, {"platform": "IOS", "versionString": VER, "releaseType": "AFTER_APPROVAL"}, {"app": ref("apps", app)})).get("data")
+        v = call("POST", "/v1/appStoreVersions", res("appStoreVersions", None, {"platform": "IOS", "versionString": VER, "releaseType": "MANUAL"}, {"app": ref("apps", app)})).get("data")
         if not v: return
         print("version", VER, "created")
     v = v["id"]; time.sleep(3)
@@ -55,6 +55,8 @@ def fill(app, name):
         call("PATCH", f"/v1/appStoreVersionLocalizations/{l['id']}", res("appStoreVersionLocalizations", l["id"], {"whatsNew": NEW["ru" if loc.startswith("ru") else "en"], "supportUrl": SITE, "marketingUrl": SITE}))
     for i in call("GET", f"/v1/apps/{app}/appInfos").get("data", []):
         if i["attributes"].get("appStoreState") not in EDIT: continue
+        for l in call("GET", f"/v1/appInfos/{i['id']}/appInfoLocalizations").get("data", []):
+            if l["attributes"].get("privacyPolicyUrl") != SITE + "/privacy": call("PATCH", f"/v1/appInfoLocalizations/{l['id']}", res("appInfoLocalizations", l["id"], {"privacyPolicyUrl": SITE + "/privacy"})); print("privacy link fixed", l["attributes"]["locale"])
         ar = call("GET", f"/v1/appInfos/{i['id']}/ageRatingDeclaration").get("data"); at = ar["attributes"]
         no = {k: False for k, x in at.items() if x is None and re.search("ocation|dating|social", k)}  # only the unanswered new ones
         if no: call("PATCH", f"/v1/ageRatingDeclarations/{ar['id']}", res("ageRatingDeclarations", ar["id"], no)); print("age: answered NO:", list(no))
