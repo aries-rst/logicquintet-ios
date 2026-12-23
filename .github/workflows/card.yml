@@ -1,0 +1,15 @@
+name: Store card
+# fills the App Store Connect card; does NOT submit the app for review
+on:
+  workflow_dispatch:
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install "pyjwt[crypto]" requests
+      - run: python tools/asc_card.py
+        env:
+          ASC_KEY_ID: 3N7MNRNQAB
+          ASC_ISSUER_ID: 2efa1fdb-7232-421a-98ed-f4e2a5c3df5b
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY || secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
