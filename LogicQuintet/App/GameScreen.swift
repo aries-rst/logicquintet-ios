@@ -20,8 +20,8 @@ struct GameScreen: View {
         }
     }
     @ViewBuilder private func board(_ full: CGSize) -> some View {
-        if let q = g as? WellsCtl { WellsBoard(g: q, p: p) } else if let q = g as? PadishahCtl { PadishahBoard(g: q, p: p) } else if let q = g as? MosaicCtl { MosaicBoard(g: q, p: p) }
-        else if let q = g as? SudokuCtl { SudokuBoard(g: q, p: p, full: full) } else if let q = g as? GoCtl { GoBoardView(g: q, p: p) }
+        if let q = g as? WellsCtl { WellsBoard(g: q, p: p, at: nowMs()) } else if let q = g as? PadishahCtl { PadishahBoard(g: q, p: p, at: nowMs()) } else if let q = g as? MosaicCtl { MosaicBoard(g: q, p: p, at: nowMs()) }
+        else if let q = g as? SudokuCtl { SudokuBoard(g: q, p: p, at: nowMs(), full: full) } else if let q = g as? GoCtl { GoBoardView(g: q, p: p, at: nowMs()) }
     }
     @ViewBuilder private var tools: some View {
         let play = g.mode != "tut"
@@ -57,7 +57,7 @@ struct GameScreen: View {
                     if q is WellsCtl { Img.get("well").resizable().frame(width: 26, height: 26) } else if q is PadishahCtl { Img.get("shah").resizable().frame(width: 28, height: 28) } else if q is MosaicCtl { Color(0xFF2458B8).frame(width: 20, height: 20).cornerRadius(3) }
                     if let x = q as? GridCtl { Txt("\(x.placed) / \(x.total)", 16, p.ink, .bold) } else if let x = q as? SudokuCtl { Txt(g.t("left") + ": \(x.left)", 16, p.ink, .bold) }
                 }.start()
-                if sam { MiniMap(g: q as! SudokuCtl, p: p) }
+                if sam { MiniMap(g: q as! SudokuCtl, p: p, at: nowMs()) }
                 Txt(q.mode == "tut" ? "" : clock(q.sec), 16, p.ink, .bold).monospacedDigit().frame(maxWidth: .infinity, alignment: .trailing)
             }.padding(.horizontal, 4).frame(height: sam ? 62 : 34)
         }
@@ -81,7 +81,7 @@ struct GameScreen: View {
             } }
             if !q.won && (q.steps == nil || g.mode == "tut") {
                 if g.mode == "tut" { Gap(6) }
-                Pad(g: q, p: p)
+                Pad(g: q, p: p, at: nowMs())
                 if q.steps == nil { Gap(6); if q.note { small(g.t("fillN"), false) { q.fillNotes() } } else { how(g.t("how")) } }
             }
         } else if let q = g as? GridCtl {
@@ -101,7 +101,7 @@ struct GameScreen: View {
 
 /// the five boards of a samurai: tap to switch
 private struct MiniMap: View {
-    let g: SudokuCtl; let p: Pal
+    let g: SudokuCtl; let p: Pal; let at: Int
     var body: some View {
         ZStack(alignment: .topLeading) { ForEach([0, 1, 3, 4, 2], id: \.self) { i in cell(i) } }.frame(width: 62, height: 62, alignment: .topLeading)
     }
@@ -116,7 +116,7 @@ private struct MiniMap: View {
 private let NOTE_BG = Color(0xFFCFD9DE), NOTE_FG = Color(0xFF24333D)
 /// digits 1..9 with the number of missing ones
 private struct Pad: View {
-    let g: SudokuCtl; let p: Pal
+    let g: SudokuCtl; let p: Pal; let at: Int
     var body: some View {
         HStack(spacing: 4) { ForEach(1..<10) { d in
             let left = g.missing(d), fg = g.note ? NOTE_FG : p.onSand
@@ -127,7 +127,7 @@ private struct Pad: View {
 /// the square window with digits next to the chosen cell
 struct DigitWindow: View {
     static let w: CGFloat = 182, h: CGFloat = 221
-    let g: SudokuCtl; let p: Pal
+    let g: SudokuCtl; let p: Pal; let at: Int
     var body: some View {
         let v = g.s[g.sel], dg = Sudoku.dig(v)
         VStack(spacing: 5) {

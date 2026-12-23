@@ -2,6 +2,11 @@ import Foundation
 
 /// Opens a chosen screen for the pictures made by the GitHub build: launch with "-shot sudoku_ru". Debug builds only.
 enum Shots {
+    #if DEBUG
+    static let active = UserDefaults.standard.string(forKey: "shot") != nil
+    #else
+    static let active = false
+    #endif
     static func run(_ app: App) {
         #if DEBUG
         guard let s = UserDefaults.standard.string(forKey: "shot") else { return }
@@ -22,7 +27,7 @@ enum Shots {
         case "wells": open(0, 7, 2); app.game.newFree(); ready { some($0, 0.55) }
         case "padishah": open(1, 8, 2); app.game.newFree(); ready { some($0, 0.5); $0.hint() }
         case "mosaic": open(2, 15, 1); (app.game as! MosaicCtl).openPic(12); ready { some($0, 0.6) }
-        case "picture": open(2, 10, 1); (app.game as! MosaicCtl).openPic(5); ready { some($0, 1.1) }
+        case "picture": open(2, 10, 1); (app.game as! MosaicCtl).openPic(5); ready { some($0, 1.1); app.later(2300) { app.dlg = nil; app.later(900) { app.dlg = nil } } }
         case "sudoku": open(3, 9, 2); app.game.newFree(); ready { some($0, 0.35); let g = $0 as! SudokuCtl; g.tap((0..<81).first { $0 > 20 && g.s[g.grid[$0]] == 0 }!) }
         case "samurai": open(3, 21, 1); app.game.newFree(); ready { some($0, 0.5) }
         case "go":

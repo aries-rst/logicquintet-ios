@@ -35,10 +35,12 @@ private final class Pen {
     }
     func turned(_ deg: CGFloat, _ x: CGFloat, _ y: CGFloat, _ f: () -> Void) { let old = g; g.translateBy(x: x, y: y); g.rotate(by: .degrees(Double(deg))); g.translateBy(x: -x, y: -y); f(); g = old }
 }
-/// a canvas that redraws every frame while something is moving; the app redraws it after every change
+/// A canvas that redraws every frame while something is moving; the app redraws it after every change.
+/// The games are classes, so SwiftUI does not see their changes: `at` (the time when the screen was built) and `now` make every picture a new one.
 private struct Live: View {
-    let end: Int; let draw: (Pen, Int) -> Void
-    var body: some View { TimelineView(.animation(minimumInterval: nil, paused: nowMs() > end)) { _ in Canvas { g, _ in draw(Pen(g), nowMs()) } } }
+    let at: Int; let end: Int; let draw: (Pen, Int) -> Void
+    var body: some View { TimelineView(.animation(minimumInterval: nil, paused: at > end)) { _ in frame(nowMs()) } }
+    private func frame(_ now: Int) -> some View { Canvas { g, _ in draw(Pen(g), now) } }
 }
 private func endOf(_ g: PuzzleCtl) -> Int { max((g.pops.values.max() ?? 0) + 800, max((g.shines.values.max() ?? 0) + 500, g.winAt > 0 ? g.winAt + 2700 : 0)) }
 
@@ -67,11 +69,11 @@ private struct Taps: ViewModifier {
 
 // ---------------- Wells ----------------
 struct WellsBoard: View {
-    let g: WellsCtl; let p: Pal
+    let g: WellsCtl; let p: Pal; let at: Int
     var body: some View { GeometryReader { z in if let q = g.p { board(q, z.size) } } }
     private func board(_ q: WellsPuzzle, _ z: CGSize) -> some View {
         let n = q.n, cs = min(z.width, z.height) / (CGFloat(n) + 0.72), w = cs * (CGFloat(n) + 0.72), k = Cells(x: (z.width - w) / 2 + cs * 0.72, y: (z.height - w) / 2 + cs * 0.72, s: cs, n: n)
-        return Live(end: endOf(g)) { d, t in draw(d, t, q, k) }.modifier(Taps(g: g, k: k))
+        return Live(at: at, end: endOf(g)) { d, t in draw(d, t, q, k) }.modifier(Taps(g: g, k: k))
     }
     private func draw(_ d: Pen, _ t: Int, _ q: WellsPuzzle, _ k: Cells) {
         let n = q.n, s = g.s, sh = g.shown, geo = Wells.geo(n), gap: CGFloat = 1, live = g.on("live"); var bad = Set<Int>()
@@ -115,11 +117,11 @@ struct WellsBoard: View {
 private let REGION: [UInt32] = [0xFFEF8A74, 0xFFF4C958, 0xFF8FCD82, 0xFF5CC3CF, 0xFF86A5EC, 0xFFC39BEA, 0xFFF5B3CC, 0xFFE6DFCD, 0xFFC4966A]
 
 struct PadishahBoard: View {
-    let g: PadishahCtl; let p: Pal
+    let g: PadishahCtl; let p: Pal; let at: Int
     var body: some View { GeometryReader { z in if let q = g.p { board(q, z.size) } } }
     private func board(_ q: PadishahPuzzle, _ z: CGSize) -> some View {
         let side = min(z.width, z.height), k = Cells(x: (z.width - side) / 2 + 2, y: (z.height - side) / 2 + 2, s: (side - 4) / CGFloat(q.n), n: q.n)
-        return Live(end: endOf(g)) { d, t in draw(d, t, q, k) }.modifier(Taps(g: g, k: k))
+        return Live(at: at, end: endOf(g)) { d, t in draw(d, t, q, k) }.modifier(Taps(g: g, k: k))
     }
     private func draw(_ d: Pen, _ t: Int, _ q: PadishahPuzzle, _ k: Cells) {
         let n = q.n, s = g.s, sh = g.shown, shah = Img.get("shah"); var bad = Set<Int>()
@@ -149,7 +151,7 @@ struct PadishahBoard: View {
 
 // ---------------- Mosaic ----------------
 struct MosaicBoard: View {
-    let g: MosaicCtl; let p: Pal; @State private var t = Touch()
+    let g: MosaicCtl; let p: Pal; let at: Int; @State private var t = Touch()
     private struct Size { var fs, cw, ch: CGFloat }
     var body: some View { GeometryReader { z in if let q = g.p { board(q, z.size) } } }
     private func board(_ q: MosaicPuzzle, _ z: CGSize) -> some View {
@@ -157,7 +159,7 @@ struct MosaicBoard: View {
         let fs: CGFloat = n > 10 ? 12.5 : n > 5 ? 16 : 20, m = Size(fs: fs, cw: fs * (n > 9 ? 1.12 : 0.9), ch: fs * 1.08), nn = CGFloat(n)
         let cs = floor(min((z.width - mr * m.cw - 6) / nn, (z.height - mc * m.ch - 5) / nn) * 3) / 3, bw = mr * m.cw + 6 + cs * nn, bh = mc * m.ch + 5 + cs * nn
         let k = Cells(x: (z.width - bw) / 2 + mr * m.cw + 6, y: (z.height - bh) / 2 + mc * m.ch + 5, s: cs, n: n)
-        return Live(end: endOf(g)) { d, now in draw(d, now, q, k, m) }.contentShape(Rectangle()).gesture(DragGesture(minimumDistance: 0).onChanged { e in
+        return Live(at: at, end: endOf(g)) { d, now in draw(d, now, q, k, m) }.contentShape(Rectangle()).gesture(DragGesture(minimumDistance: 0).onChanged { e in
             if t.from != e.startLocation { t.from = e.startLocation; let i = k.at(e.startLocation); t.state = i >= 0 ? 1 : 0; if i >= 0 { g.down(i) } }
             let j = k.at(e.location); if t.state == 1 && j >= 0 && j < g.s.count { g.move(j) }
         }.onEnded { _ in g.up(); t.from = nil })
@@ -194,15 +196,15 @@ struct MosaicBoard: View {
 
 // ---------------- Sudoku ----------------
 struct SudokuBoard: View {
-    let g: SudokuCtl; let p: Pal; let full: CGSize; @State private var t = Touch()
+    let g: SudokuCtl; let p: Pal; let at: Int; let full: CGSize; @State private var t = Touch()
     var body: some View { GeometryReader { z in if let q = g.p { board(q, z) } } }
     private func board(_ q: SudokuPuzzle, _ geo: GeometryProxy) -> some View {
         let z = geo.size, side = min(z.width, z.height), k = Cells(x: (z.width - side) / 2 + 7, y: (z.height - side) / 2 + 7, s: (side - 22) / 9, n: 9, box: 4), o = geo.frame(in: .named("game")).origin
         return ZStack(alignment: .topLeading) {
-            Live(end: endOf(g)) { d, now in draw(d, now, q, k, z, side) }.contentShape(Rectangle()).gesture(DragGesture(minimumDistance: 0).onChanged { e in
+            Live(at: at, end: endOf(g)) { d, now in draw(d, now, q, k, z, side) }.contentShape(Rectangle()).gesture(DragGesture(minimumDistance: 0).onChanged { e in
                 if t.from != e.startLocation { t.from = e.startLocation; let i = k.at(e.startLocation); if i >= 0 { g.tap(i) } }
             }.onEnded { _ in t.from = nil })
-            if g.window, g.on("pop"), g.sel >= 0, g.fixed[g.sel] == 0, g.steps == nil, !g.won, let c = g.grid.firstIndex(of: g.sel) { DigitWindow(g: g, p: p).offset(place(CGRect(x: k.left(c % 9), y: k.top(c / 9), width: k.s, height: k.s), c / 9, o)) }
+            if g.window, g.on("pop"), g.sel >= 0, g.fixed[g.sel] == 0, g.steps == nil, !g.won, let c = g.grid.firstIndex(of: g.sel) { DigitWindow(g: g, p: p, at: at).offset(place(CGRect(x: k.left(c % 9), y: k.top(c / 9), width: k.s, height: k.s), c / 9, o)) }
         }
     }
     /// next to the chosen cell, never over it and never outside of the screen
@@ -239,12 +241,12 @@ struct SudokuBoard: View {
 private let STARS = [9: [20, 24, 40, 56, 60], 13: [42, 48, 84, 120, 126]]
 
 struct GoBoardView: View {
-    let g: GoCtl; let p: Pal; @State private var t = Touch()
+    let g: GoCtl; let p: Pal; let at: Int; @State private var t = Touch()
     var body: some View { GeometryReader { z in board(z.size) } }
     private func board(_ z: CGSize) -> some View {
         let side = min(z.width, z.height), k = Cells(x: (z.width - side) / 2, y: (z.height - side) / 2, s: side / CGFloat(g.n), n: g.n)
         func point(_ o: CGPoint) -> Int { let i = k.at(o); return i < 0 ? 0 : (i / k.n + 1) * (k.n + 2) + i % k.n + 1 }
-        return Live(end: g.animAt + 500) { d, now in draw(d, now, k, side) }.contentShape(Rectangle()).gesture(DragGesture(minimumDistance: 0).onChanged { e in
+        return Live(at: at, end: g.animAt + 500) { d, now in draw(d, now, k, side) }.contentShape(Rectangle()).gesture(DragGesture(minimumDistance: 0).onChanged { e in
             if t.from != e.startLocation { t.from = e.startLocation; t.state = 1; if g.phase == "count" { t.state = 0; let v = point(e.startLocation); if v != 0 { g.toggleDead(v) } } }
             if t.state == 1 { g.aim(point(e.location)) }
         }.onEnded { _ in if t.state == 1 && t.from != nil { g.release(true) }; t.from = nil })

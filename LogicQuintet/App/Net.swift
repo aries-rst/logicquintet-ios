@@ -41,6 +41,8 @@ final class Net: RadioEvents {
     /// before a race: 4 = waiting for the other phone, 3..1 = countdown, 0 = playing
     private(set) var count = 0 { didSet { app.changed() } }
     private(set) var isHost = false, opp = "", started = false, reconnecting = false
+    /// a repeated connection is being set up, other finds of the same phone are ignored
+    private var linking = false
     private var uid = "", round = 0, mine = false, theirs = false
     /// round -> did I win it
     private var results = [Int: Bool]()
@@ -48,7 +50,7 @@ final class Net: RadioEvents {
     var on: Bool { lobby == .connected }
 
     // ---------- lobby ----------
-    private func reset() { reconnecting = false; started = false; mine = false; theirs = false; count = 0; round = 0; results = [:]; found = []; opp = "" }
+    private func reset() { reconnecting = false; linking = false; started = false; mine = false; theirs = false; count = 0; round = 0; results = [:]; found = []; opp = "" }
     func host() { radio.stop(); reset(); isHost = true; uid = String(UUID().uuidString.lowercased().replacingOccurrences(of: "-", with: "").prefix(12)); lobby = .hosting; advertise() }
     private func advertise() { let g = app.game!; radio.host([Net.TAG, uid, g.id, "\(g.netSize)", "\(g.netLevel)", app.phone].joined(separator: "|")) }
     func search() { radio.stop(); reset(); isHost = false; uid = ""; lobby = .searching; radio.search() }
@@ -70,7 +72,7 @@ final class Net: RadioEvents {
     }
     func onFound(_ id: String, _ name: String) {
         guard let f = parse(id, name) else { return }
-        if reconnecting { if f.uid == uid { radio.stopLooking(); radio.connect(id, app.phone) }; return }
+        if reconnecting { if f.uid == uid && !linking { linking = true; radio.stopLooking(); radio.connect(id, app.phone) }; return }
         found = found.filter { $0.uid != f.uid && $0.id != id } + [f]
     }
     func onGone(_ id: String) { found = found.filter { $0.id != id } }
@@ -85,15 +87,17 @@ final class Net: RadioEvents {
             DlgBtn(app.t("netReject")) { self.radio.answer(id, false) }])
     }
     func onConnected() {
-        radio.stopLooking()
+        radio.stopLooking(); linking = false
         lobby = .connected
         if !isHost { send("hello", ["proto": Net.PROTO, "ver": Net.version, "name": app.phone, "uid": reconnecting ? uid : ""]) }
     }
     func onRefused() {
+        linking = false
         if reconnecting { retry(); return }
+        if lobby != .connecting { return }
         if isHost { lobby = .hosting; advertise() } else { app.dlg = nil; app.toast(app.t("netFail")); search() }
     }
-    func onFail() { if reconnecting { retry(); return }; if lobby != .idle { app.toast(app.t("netFail")); radio.stop(); lobby = .idle; reset() } }
+    func onFail() { linking = false; if reconnecting { retry(); return }; if lobby != .idle { app.toast(app.t("netFail")); radio.stop(); lobby = .idle; reset() } }
     func onDisconnected() {
         if lobby != .connected { return }
         if round == 0 { app.toast(app.t("netFail")); lobby = .idle; reset(); return }

@@ -3,9 +3,9 @@ import GoogleMobileAds
 import SwiftUI
 import UserMessagingPlatform
 
-/// AdMob. ADS_ENABLED stays false while the app is tested in TestFlight; flip to true only for the App Store release.
+/// AdMob. The TestFlight build is the same as the one for the App Store, so the ads are on from the start (do not tap your own ads).
 enum AdManager {
-    static let ADS_ENABLED = false
+    static let ADS_ENABLED = true
     /// Bought "premium": no banners, no interstitials, rewards granted without a video.
     static var premium = false
     #if DEBUG
@@ -28,7 +28,7 @@ enum AdManager {
     }
     /// consent (UMP, required for EEA/UK/CH), then Apple's tracking question, then the SDK
     static func start(_ app: App) {
-        if !ADS_ENABLED || premium || asked { return }
+        if !ADS_ENABLED || premium || asked || Shots.active { return }
         asked = true
         Task { @MainActor in
             do { try await ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters()); if let vc = topVC() { try await ConsentForm.loadAndPresentIfRequired(from: vc) } } catch {}

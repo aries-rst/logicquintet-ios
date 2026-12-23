@@ -4,7 +4,7 @@ import StoreKit
 /// One-time purchase (non-consumable in App Store Connect, id below):
 /// no ads, hints without a video, and hosting games nearby (joining a friend's game stays free).
 final class Premium {
-    static let PRODUCT = "com.aries_rst.logicquintet.premium"
+    static let PRODUCT = "com.ariesrst.logicquintet.app.premium"
     private unowned let app: App
     private(set) var active: Bool
     private(set) var price: String?

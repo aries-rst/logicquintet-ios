@@ -93,7 +93,7 @@ jobs:
         env:
           BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
           P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
-          BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.BUILD_PROVISION_PROFILE_BASE64 }}
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
         run: |
           CERT_PATH="$RUNNER_TEMP/certificate.p12"
           PP_PATH="$RUNNER_TEMP/profile.mobileprovision"
@@ -101,7 +101,9 @@ jobs:
           KEYCHAIN_PASSWORD=$(uuidgen)
 
           echo -n "$BUILD_CERTIFICATE_BASE64" | base64 --decode -o "$CERT_PATH"
-          echo -n "$BUILD_PROVISION_PROFILE_BASE64" | base64 --decode -o "$PP_PATH"
+          # the App ID and the profile are made (or found) with the App Store Connect key
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install "pyjwt[crypto]" requests
+          "$RUNNER_TEMP/venv/bin/python" tools/asc_profile.py "$CERT_PATH" "$PP_PATH"
 
           security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
           security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"

@@ -115,7 +115,7 @@ private struct HomeScreen: View {
             Gap(14)
             Txt(g.t("title"), 38, p.ink, .heavy).start(g.t("title")); Txt(g.t("lead"), 15, p.mute).start(g.t("lead")).padding(.top, 4).padding(.bottom, 16)
             HStack(spacing: 8) {
-                Tap({ app.snd("b"); g.openDay(e) }) { VStack(alignment: .leading, spacing: 2) { Txt(g.t("daily"), 17, p.onTurq, .bold, lines: 1); Txt(Dates.name(e, app.lang) + ", " + g.dayInfo(e), 14, p.onTurq, lines: 1).minimumScaleFactor(0.8) }.start(g.t("daily")).padding(.horizontal, 16).frame(height: 66).card(p.turq) }
+                Tap({ app.snd("b"); g.openDay(e) }) { VStack(alignment: Txt.isRtl(g.t("daily")) ? .trailing : .leading, spacing: 2) { Txt(g.t("daily"), 17, p.onTurq, .bold, lines: 1); Txt(Dates.name(e, app.lang) + ", " + g.dayInfo(e), 14, p.onTurq, lines: 1).minimumScaleFactor(0.8) }.start(g.t("daily")).padding(.horizontal, 16).frame(height: 66).card(p.turq) }
                 Tap({ app.snd("b"); app.show(.calendar) }) { VStack(spacing: 0) { Txt("\(g.streak())", 24, p.ink, .bold); Txt(g.t("streak"), 13, p.ink, lines: 1).minimumScaleFactor(0.7) }.frame(width: 80, height: 66).card(p.night2) }
             }
             Gap(18)
@@ -163,8 +163,8 @@ private struct CalendarScreen: View {
     @ViewBuilder private func cell(_ d: Int, _ inside: Bool, _ n: Int, _ today: Int) -> some View {
         if inside {
             let done = g.solved(d)
-            Tap(d <= today, low: 0.35, { app.snd("b"); g.openDay(d) }) { Txt("\(n)", 16, done ? p.onTurq : p.ink, .semibold).frame(maxWidth: .infinity).aspectRatio(1, contentMode: .fill).card(done ? p.turq : p.night2, 12).edge(d == today ? p.gold : .clear, 12, 3) }
-        } else { Color.clear.frame(maxWidth: .infinity).aspectRatio(1, contentMode: .fit) }
+            Tap(d <= today, low: 0.35, { app.snd("b"); g.openDay(d) }) { Color.clear.aspectRatio(1, contentMode: .fit).overlay(Txt("\(n)", 16, done ? p.onTurq : p.ink, .semibold)).card(done ? p.turq : p.night2, 12).edge(d == today ? p.gold : .clear, 12, 3) }
+        } else { Color.clear.aspectRatio(1, contentMode: .fit) }
     }
 }
 
@@ -210,11 +210,14 @@ private struct Particles: View {
         let id = app.game.id, start = app.fx, up = id == "wells"
         let colors = (id == "wells" ? [0xFF5CC4F5, 0xFFBFE9FF, 0xFF2F9FE8] : id == "padishah" ? [0xFFF4B73F, 0xFFFFE08A, 0xFFC8372D, 0xFF3CC6C0] : id == "mosaic" ? [0xFF2458B8, 0xFFF3E7CB, 0xFF3CC6C0, 0xFFF4B73F] : id == "go" ? [0xFFF9BCCB, 0xFFF4AEBD, 0xFFFDE3E9] : [0xFF3CC6C0, 0xFFF4B73F, 0xFFE8674F, 0xFFFBF1D9] as [UInt32]).map { Color($0) }
         let bits = make(start, up, colors.count)
-        TimelineView(.animation) { _ in Canvas { g, z in
-            let k = CGFloat(nowMs() - start) / 1000; if k > 4.2 { return }
+        TimelineView(.animation) { _ in frame(CGFloat(nowMs() - start) / 1000, bits, up, id == "go", colors) }
+    }
+    private func frame(_ k: CGFloat, _ bits: [Bit], _ up: Bool, _ petal: Bool, _ colors: [Color]) -> some View {
+        Canvas { g, z in
+            if k > 4.2 { return }
             var q = g; q.opacity = k > 3.2 ? Double(min(max(4.2 - k, 0), 1)) : 1
-            for b in bits { draw(q, z, b, k, up, id == "go", colors[b.c]) }
-        } }
+            for b in bits { draw(q, z, b, k, up, petal, colors[b.c]) }
+        }
     }
     private func make(_ seed: Int, _ up: Bool, _ n: Int) -> [Bit] {
         let r = Rng(Int64(seed)); func f() -> CGFloat { CGFloat(r.next()) }
