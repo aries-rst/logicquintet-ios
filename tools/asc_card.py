@@ -142,6 +142,11 @@ for m, t in people.items():
         print("tester", r.status_code, err if r.status_code >= 300 else "added")
     else: print("tester added")
 if g: print("in the group", len(call("GET", f"/v1/betaGroups/{g['id']}/betaTesters?limit=200").get("data", [])))
+if g:
+    inside = {(t["attributes"].get("email") or "").lower() for t in call("GET", f"/v1/betaGroups/{g['id']}/betaTesters?limit=200").get("data", [])}
+    for u in call("GET", "/v1/users?limit=100").get("data", []):
+        q = u["attributes"]; print("user", q.get("roles"), "all apps:", q.get("allAppsVisible"), "tester:", (q.get("username") or "").lower() in people, "in the group:", (q.get("username") or "").lower() in inside)
+    print("invited, not accepted yet:", len(call("GET", "/v1/userInvitations?limit=50", quiet=True).get("data", [])))
 bs = call("GET", f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=5").get("data", [])
 print("builds", [(b["attributes"]["version"], b["attributes"]["processingState"]) for b in bs])
 ok = next((b["id"] for b in bs if b["attributes"]["processingState"] == "VALID"), None)
