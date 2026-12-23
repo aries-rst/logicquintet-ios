@@ -112,7 +112,7 @@ def upload(path, typ, rel, f):
 if os.path.exists("store/iap_review.png") and not call("GET", f"/v2/inAppPurchases/{IID}/appStoreReviewScreenshot", quiet=True).get("data"):
     upload("/v1/inAppPurchaseAppStoreReviewScreenshots", "inAppPurchaseAppStoreReviewScreenshots", {"inAppPurchaseV2": ref("inAppPurchases", IID)}, "store/iap_review.png")
 for loc in T["loc"]:
-    fs = sorted(glob.glob(f"store/{loc}/*.png"))
+    fs = sorted(glob.glob(f"store/{loc}/*.jpg"))
     if not fs or not vl.get(loc): continue
     sets = call("GET", f"/v1/appStoreVersionLocalizations/{vl[loc]}/appScreenshotSets")["data"]
     st = next((s["id"] for s in sets if s["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"), None) or call("POST", "/v1/appScreenshotSets", res("appScreenshotSets", None, {"screenshotDisplayType": "APP_IPHONE_67"}, {"appStoreVersionLocalization": ref("appStoreVersionLocalizations", vl[loc])}))["data"]["id"]

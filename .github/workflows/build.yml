@@ -3,6 +3,7 @@ name: iOS Build
 on:
   push:
     branches: [ main ]
+    paths: [ 'LogicQuintet/**', project.yml, 'tools/shots*' ]
   # the signed build and TestFlight run only by hand (Run workflow); nothing here submits to App Review
   workflow_dispatch:
 
