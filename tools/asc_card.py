@@ -121,13 +121,26 @@ for loc in T["loc"]:
 # ---- TestFlight: the internal group with the owner's testers, no outside testers (they need a review) ----
 g = next((x for x in call("GET", f"/v1/apps/{APP}/betaGroups").get("data", []) if x["attributes"]["isInternalGroup"]), None)
 if not g: g = call("POST", "/v1/betaGroups", res("betaGroups", None, {"name": "Test-iOS", "isInternalGroup": True, "hasAccessToAllBuilds": True}, {"app": ref("apps", APP)})).get("data")
-testers = []
+# the same people as in the other apps; e-mails are never printed, the log is public
+people = {}
 for a in call("GET", "/v1/apps?limit=50").get("data", []):
     if a["id"] == APP: continue
     for x in call("GET", f"/v1/apps/{a['id']}/betaGroups", quiet=True).get("data", []):
-        if x["attributes"]["isInternalGroup"]: testers += [t["id"] for t in call("GET", f"/v1/betaGroups/{x['id']}/betaTesters", quiet=True).get("data", [])]
-testers = list(dict.fromkeys(testers)); print("testers", len(testers))
-for t in testers if g else []: call("POST", f"/v1/betaGroups/{g['id']}/relationships/betaTesters", {"data": [ref("betaTesters", t)]}, quiet=True)
+        if x["attributes"]["isInternalGroup"]:
+            for t in call("GET", f"/v1/betaGroups/{x['id']}/betaTesters?limit=200", quiet=True).get("data", []):
+                m = t["attributes"].get("email")
+                if m: people[m.lower()] = t
+have = {(t["attributes"].get("email") or "").lower() for t in call("GET", f"/v1/betaGroups/{g['id']}/betaTesters?limit=200").get("data", [])} if g else set()
+print("testers", len(people), "already in the group", len(have))
+for m, t in people.items():
+    if not g or m in have: continue
+    at = {k: v for k, v in {"email": m, "firstName": t["attributes"].get("firstName"), "lastName": t["attributes"].get("lastName")}.items() if v}
+    r = requests.post(B + "/v1/betaTesters", headers=H(), json=res("betaTesters", None, at, {"betaGroups": [ref("betaGroups", g["id"])]}), timeout=60)
+    if r.status_code >= 300:
+        err = [(e.get("code"), re.sub(r"\S+@\S+", "<mail>", e.get("detail", ""))) for e in r.json().get("errors", [])]
+        r = requests.post(B + f"/v1/betaGroups/{g['id']}/relationships/betaTesters", headers=H(), json={"data": [ref("betaTesters", t["id"])]}, timeout=60)
+        print("tester", r.status_code, err if r.status_code >= 300 else "added")
+    else: print("tester added")
 if g: print("in the group", len(call("GET", f"/v1/betaGroups/{g['id']}/betaTesters?limit=200").get("data", [])))
 bs = call("GET", f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=5").get("data", [])
 print("builds", [(b["attributes"]["version"], b["attributes"]["processingState"]) for b in bs])
