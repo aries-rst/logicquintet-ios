@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   build:
+    if: github.event_name == 'push'
     runs-on: macos-26
     steps:
       - name: Checkout
@@ -59,7 +60,6 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     name: Build & export signed IPA
     runs-on: macos-26
-    needs: build
     env:
       TEAM_ID: UWM7LPNBH6
       BUNDLE_ID: com.aries-rst.logicquintet.app
