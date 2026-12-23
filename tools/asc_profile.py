@@ -3,6 +3,7 @@ Only signing is touched here: no versions, no submissions."""
 import base64, os, subprocess, sys, time
 import jwt, requests
 KID, ISS, KEY = os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"], os.environ["ASC_KEY"]
+if "BEGIN" not in KEY: KEY = base64.b64decode(KEY).decode()
 BUNDLE, NAME = os.environ["BUNDLE_ID"], os.environ["PROFILE_NAME"]
 B = "https://api.appstoreconnect.apple.com"
 def call(m, p, body=None, ok=True):
