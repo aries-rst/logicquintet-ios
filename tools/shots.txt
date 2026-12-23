@@ -1,1 +1,1 @@
-calendar_ru wells_en padishah_en mosaic_en picture_en sudoku_en samurai_en go_en menu_en collection_en home_ar net_en
+ menu_en sudoku_en mosaic_en picture_en padishah_en wells_en go_en samurai_en menu_ru sudoku_ru mosaic_ru picture_ru padishah_ru wells_ru go_ru samurai_ru premium_en rules_uz
