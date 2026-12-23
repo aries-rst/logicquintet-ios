@@ -54,7 +54,8 @@ for loc, t in T["loc"].items():
     else: vl[loc] = call("POST", "/v1/appStoreVersionLocalizations", res("appStoreVersionLocalizations", None, dict(at, locale=loc), {"appStoreVersion": ref("appStoreVersions", v)})).get("data", {}).get("id")
 # ---- age rating: nothing of the list; the app shows ads ----
 ar = call("GET", f"/v1/appInfos/{info}/ageRatingDeclaration").get("data")
-if ar:
+if ar and ar["attributes"].get("advertising") is not None: print("age rating is already answered, left as is:", {k: v for k, v in ar["attributes"].items() if v not in ("NONE", False)})
+elif ar:
     at = {k: "NONE" for k in "alcoholTobaccoOrDrugUseOrReferences contests gamblingSimulated horrorOrFearThemes matureOrSuggestiveThemes medicalOrTreatmentInformation profanityOrCrudeHumor sexualContentGraphicAndNudity sexualContentOrNudity violenceCartoonOrFantasy violenceRealistic violenceRealisticProlongedGraphicOrSadistic gunsOrOtherWeapons".split()}
     at.update({"gambling": False, "unrestrictedWebAccess": False, "lootBox": False, "advertising": True, "healthOrWellnessTopics": False, "messagingAndChat": False, "parentalControls": False, "ageAssurance": False, "userGeneratedContent": False})
     for _ in range(14):
