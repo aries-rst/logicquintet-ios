@@ -19,7 +19,7 @@ extension App {
         let a = UIActivityViewController(activityItems: [text + "\nhttps://arestilabs.com"], applicationActivities: nil)
         a.popoverPresentationController?.sourceView = vc.view; vc.present(a, animated: true)
     }
-    func openSite() { UIApplication.shared.open(URL(string: "https://arestilabs.com")!) }
+    func openSite(_ page: String = "") { UIApplication.shared.open(URL(string: "https://arestilabs.com" + page)!) }
 }
 
 struct Root: View {
@@ -90,6 +90,7 @@ private struct MenuScreen: View {
             Gap(8)
             if AdManager.privacyRequired { Btn(app.t("privacy"), p, min: 46) { AdManager.showPrivacy() }; Gap(8) }
             Btn(app.t("all"), p) { app.snd("b"); app.openSite() }
+            LegalLinks(app: app, p: p)
         }
     }
     private func card(_ g: GameCtl) -> some View {
@@ -103,6 +104,13 @@ private struct MenuScreen: View {
             }.frame(height: 108).clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
     }
+}
+
+/// the store rules ask for these links inside the app
+struct LegalLinks: View {
+    @ObservedObject var app: App; let p: Pal
+    var body: some View { let x = Langs.legal[app.lang] ?? Langs.legal["en"]!; HStack(spacing: 20) { link(x.0, "/privacy"); link(x.1, "/terms") }.frame(maxWidth: .infinity).padding(.top, 6) }
+    private func link(_ s: String, _ page: String) -> some View { Tap({ app.openSite(page) }) { Txt(s, 13, p.mute, align: .center).underline().padding(.vertical, 10) } }
 }
 
 private struct HomeScreen: View {

@@ -45,15 +45,17 @@ enum Img {
 
 /// Text of a fixed size. Lines with Arabic letters run from right to left although the screens are never mirrored.
 struct Txt: View {
+    var line = false
     var s: String; var size: CGFloat = 16; var color: Color = .white; var weight: Font.Weight = .regular; var align: TextAlignment = .leading; var lines: Int?
     init(_ s: String, _ size: CGFloat = 16, _ color: Color = .white, _ weight: Font.Weight = .regular, align: TextAlignment = .leading, lines: Int? = nil) { self.s = s; self.size = size; self.color = color; self.weight = weight; self.align = align; self.lines = lines }
     static func isRtl(_ s: String) -> Bool { s.unicodeScalars.contains { $0.value >= 0x590 && $0.value <= 0x8FF || $0.value >= 0xFB50 && $0.value <= 0xFEFC } }
     static func wrap(_ s: String) -> String { s.split(separator: "\n", omittingEmptySubsequences: false).map { "\u{202B}\($0)\u{202C}" }.joined(separator: "\n") }
     var body: some View {
         let r = Txt.isRtl(s), a: TextAlignment = r && align == .leading ? .trailing : align
-        Text(verbatim: r ? Txt.wrap(s) : s).font(.system(size: size, weight: weight)).foregroundColor(color).multilineTextAlignment(a).lineLimit(lines).fixedSize(horizontal: false, vertical: lines == nil)
+        Text(verbatim: r ? Txt.wrap(s) : s).font(.system(size: size, weight: weight)).foregroundColor(color).underline(line).multilineTextAlignment(a).lineLimit(lines).fixedSize(horizontal: false, vertical: lines == nil)
     }
 }
+extension Txt { func underline() -> Txt { var x = self; x.line = true; return x } }
 extension View {
     /// full width, at the start of the line (at the right for Arabic)
     func start(_ s: String = "") -> some View { frame(maxWidth: .infinity, alignment: Txt.isRtl(s) ? .trailing : .leading) }

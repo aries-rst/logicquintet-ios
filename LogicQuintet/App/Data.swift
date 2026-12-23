@@ -48,6 +48,26 @@ enum Langs {
         ("ru", "Русский"), ("uz", "Özbekça"), ("en", "English"), ("kk", "Қазақша"), ("tr", "Türkçe"), ("de", "Deutsch"), ("es", "Español"), ("fr", "Français"), ("pt", "Português"),
         ("id", "Bahasa Indonesia"), ("hi", "हिन्दी"), ("ar", "العربية"), ("fa", "فارسی"), ("ja", "日本語"), ("ko", "한국어"), ("zh-CN", "简体中文"), ("zh-TW", "繁體中文")
     ]
+    /// names of the links to the privacy policy and the terms of use
+    static let legal: [String: (String, String)] = [
+        "ru": ("Конфиденциальность", "Условия использования"),
+        "uz": ("Maxfiylik siyosati", "Foydalanış şartlari"),
+        "en": ("Privacy Policy", "Terms of Use"),
+        "kk": ("Құпиялық саясаты", "Пайдалану шарттары"),
+        "tr": ("Gizlilik politikası", "Kullanım koşulları"),
+        "de": ("Datenschutz", "Nutzungsbedingungen"),
+        "es": ("Privacidad", "Condiciones de uso"),
+        "fr": ("Confidentialité", "Conditions d’utilisation"),
+        "pt": ("Privacidade", "Termos de uso"),
+        "id": ("Kebijakan privasi", "Ketentuan penggunaan"),
+        "hi": ("गोपनीयता नीति", "उपयोग की शर्तें"),
+        "ar": ("سياسة الخصوصية", "شروط الاستخدام"),
+        "fa": ("حریم خصوصی", "شرایط استفاده"),
+        "ja": ("プライバシーポリシー", "利用規約"),
+        "ko": ("개인정보 처리방침", "이용약관"),
+        "zh-CN": ("隐私政策", "使用条款"),
+        "zh-TW": ("隱私權政策", "使用條款")
+    ]
     static func index(_ code: String) -> Int { all.firstIndex { $0.0 == code } ?? 0 }
     static func known(_ code: String?) -> String? { code.flatMap { x in all.contains { $0.0 == x } ? x : nil } }
     /// what the small button on top shows

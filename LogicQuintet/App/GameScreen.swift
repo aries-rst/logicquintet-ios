@@ -196,6 +196,7 @@ struct PremiumScreen: View {
                 Btn(pr.price.map { app.t("premBuy").replacingOccurrences(of: "{p}", with: $0) } ?? app.t("premBuy0"), p, p.gold, p.onSand) { app.snd("b"); pr.buy() }
                 Gap(8); Btn(app.t("premRestore"), p) { app.snd("b"); pr.restore() }
             }
+            LegalLinks(app: app, p: p)
         }
     }
 }
