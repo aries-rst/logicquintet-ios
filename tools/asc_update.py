@@ -63,6 +63,11 @@ def fill(app, name):
     bs = call("GET", f"/v1/builds?filter[app]={app}&filter[preReleaseVersion.version]={VER}&sort=-uploadedDate&limit=3").get("data", [])
     ok = next((b["id"] for b in bs if b["attributes"]["processingState"] == "VALID"), None)
     if ok: call("PATCH", f"/v1/appStoreVersions/{v}/relationships/build", {"data": ref("builds", ok)}); print("build is put into the version")
+    for g in call("GET", f"/v1/apps/{app}/betaGroups").get("data", []) if ok else []:
+        x = g["attributes"]
+        if x.get("isInternalGroup"):
+            if not x.get("hasAccessToAllBuilds"): call("POST", f"/v1/betaGroups/{g['id']}/relationships/builds", {"data": [ref("builds", ok)]})
+            print("TestFlight group", x["name"], "| gets the build | testers", len(call("GET", f"/v1/betaGroups/{g['id']}/betaTesters?limit=50").get("data", [])))
     else: print("no ready", VER, "build yet", [(b["attributes"]["version"], b["attributes"]["processingState"]) for b in bs]); bad.append("build")
 for a, n in APPS.items():
     if FILL: fill(a, n)
