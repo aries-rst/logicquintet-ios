@@ -1,6 +1,6 @@
 # Логический квинтет для iPhone: где что и что осталось
 
-Репозиторий: https://github.com/aries-rst/logicquintet-ios (эта папка — его копия, правки идут через GitHub).
+Репозиторий: https://github.com/aries-rst/logicquintet-ios (весь код там; в этой папке только план, тексты карточки и снимки).
 Bundle ID `com.aries-rst.logicquintet.app`, App Store ID 6851065803, версия 1.0, iOS 16+, только iPhone, портрет.
 Премиум: `com.ariesrst.logicquintet.app.premium`, $9.99, разовая покупка.
 
