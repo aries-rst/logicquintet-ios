@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Logic Quintet";
+"NSLocalNetworkUsageDescription" = "Жергілікті желі мен Bluetooth тек жаныңыздағы ойыншыны тауып, бірге ойнау үшін қажет.";
+"NSBluetoothAlwaysUsageDescription" = "Жергілікті желі мен Bluetooth тек жаныңыздағы ойыншыны тауып, бірге ойнау үшін қажет.";
+"NSUserTrackingUsageDescription" = "Бұл идентификатор сізге қолайлырақ жарнама көрсету үшін пайдаланылады.";

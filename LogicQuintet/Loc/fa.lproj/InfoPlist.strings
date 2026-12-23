@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Logic Quintet";
+"NSLocalNetworkUsageDescription" = "شبکه محلی و بلوتوث فقط برای پیدا کردن بازیکن نزدیک شما و بازی دونفره استفاده می‌شود.";
+"NSBluetoothAlwaysUsageDescription" = "شبکه محلی و بلوتوث فقط برای پیدا کردن بازیکن نزدیک شما و بازی دونفره استفاده می‌شود.";
+"NSUserTrackingUsageDescription" = "این شناسه برای نمایش تبلیغات مناسب‌تر به شما استفاده می‌شود.";

@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Logic Quintet";
+"NSLocalNetworkUsageDescription" = "Yerel ağ ve Bluetooth yalnızca yanınızdaki oyuncuyu bulup birlikte oynamak için kullanılır.";
+"NSBluetoothAlwaysUsageDescription" = "Yerel ağ ve Bluetooth yalnızca yanınızdaki oyuncuyu bulup birlikte oynamak için kullanılır.";
+"NSUserTrackingUsageDescription" = "Bu tanımlayıcı size daha uygun reklamlar göstermek için kullanılır.";

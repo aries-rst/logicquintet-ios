@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Mantiqiy kvintet";
+"NSLocalNetworkUsageDescription" = "Mahalliy tarmoq va Bluetooth faqat yoningizdagi oʻyinchini topish va birga oʻynash uchun kerak.";
+"NSBluetoothAlwaysUsageDescription" = "Mahalliy tarmoq va Bluetooth faqat yoningizdagi oʻyinchini topish va birga oʻynash uchun kerak.";
+"NSUserTrackingUsageDescription" = "Bu identifikator sizga mosroq reklama koʻrsatish uchun ishlatiladi.";

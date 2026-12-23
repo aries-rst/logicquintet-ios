@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Logic Quintet";
+"NSLocalNetworkUsageDescription" = "The local network and Bluetooth are used only to find a player next to you and play together.";
+"NSBluetoothAlwaysUsageDescription" = "The local network and Bluetooth are used only to find a player next to you and play together.";
+"NSUserTrackingUsageDescription" = "This identifier is used to show you more relevant ads.";

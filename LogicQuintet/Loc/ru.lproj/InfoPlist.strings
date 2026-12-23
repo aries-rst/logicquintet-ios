@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Логический квинтет";
+"NSLocalNetworkUsageDescription" = "Локальная сеть и Bluetooth нужны только для того, чтобы найти игрока рядом и играть вдвоём.";
+"NSBluetoothAlwaysUsageDescription" = "Локальная сеть и Bluetooth нужны только для того, чтобы найти игрока рядом и играть вдвоём.";
+"NSUserTrackingUsageDescription" = "Этот идентификатор нужен, чтобы показывать вам более подходящую рекламу.";
