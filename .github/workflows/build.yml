@@ -6,6 +6,10 @@ on:
     paths: [ 'LogicQuintet/**', project.yml, 'tools/shots*' ]
   # the signed build and TestFlight run only by hand (Run workflow); nothing here submits to App Review
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Mac machine: macos-26, macos-15-intel (when the others are busy), xcode-27"
+        default: macos-26
 
 permissions:
   contents: write
@@ -60,7 +64,7 @@ jobs:
   ipa:
     if: github.event_name == 'workflow_dispatch'
     name: Build & export signed IPA
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     env:
       TEAM_ID: UWM7LPNBH6
       BUNDLE_ID: com.aries-rst.logicquintet.app
