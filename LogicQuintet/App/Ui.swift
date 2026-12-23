@@ -62,8 +62,9 @@ extension View {
 }
 struct Press: ButtonStyle { func makeBody(configuration c: Configuration) -> some View { c.label.contentShape(Rectangle()).opacity(c.isPressed ? 0.65 : 1) } }
 struct Tap<V: View>: View {
-    var enabled = true, low = 0.4; let action: () -> Void; let label: () -> V
-    init(_ enabled: Bool = true, low: Double = 0.4, _ action: @escaping () -> Void, @ViewBuilder label: @escaping () -> V) { self.enabled = enabled; self.low = low; self.action = action; self.label = label }
+    var enabled = true, low: Double = 0.4; let action: () -> Void; let label: () -> V
+    init(_ action: @escaping () -> Void, @ViewBuilder label: @escaping () -> V) { self.action = action; self.label = label }
+    init(_ enabled: Bool, low: Double = 0.4, _ action: @escaping () -> Void, @ViewBuilder label: @escaping () -> V) { self.enabled = enabled; self.low = low; self.action = action; self.label = label }
     var body: some View { Button(action: action) { label().opacity(enabled ? 1 : low) }.buttonStyle(Press()).disabled(!enabled) }
 }
 func Gap(_ h: CGFloat) -> some View { Color.clear.frame(height: h) }
