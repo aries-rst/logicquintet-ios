@@ -68,7 +68,7 @@ def fill(app, name):
         if x.get("isInternalGroup"):
             if not x.get("hasAccessToAllBuilds"): call("POST", f"/v1/betaGroups/{g['id']}/relationships/builds", {"data": [ref("builds", ok)]})
             print("TestFlight group", x["name"], "| gets the build | testers", len(call("GET", f"/v1/betaGroups/{g['id']}/betaTesters?limit=50").get("data", [])))
-    else: print("no ready", VER, "build yet", [(b["attributes"]["version"], b["attributes"]["processingState"]) for b in bs]); bad.append("build")
+    if not ok: print("no ready", VER, "build yet", [(b["attributes"]["version"], b["attributes"]["processingState"]) for b in bs]); bad.append("build")
 for a, n in APPS.items():
     if FILL: fill(a, n)
     look(a, n)
