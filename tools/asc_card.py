@@ -128,6 +128,7 @@ for a in call("GET", "/v1/apps?limit=50").get("data", []):
         if x["attributes"]["isInternalGroup"]: testers += [t["id"] for t in call("GET", f"/v1/betaGroups/{x['id']}/betaTesters", quiet=True).get("data", [])]
 testers = list(dict.fromkeys(testers)); print("testers", len(testers))
 for t in testers if g else []: call("POST", f"/v1/betaGroups/{g['id']}/relationships/betaTesters", {"data": [ref("betaTesters", t)]}, quiet=True)
+if g: print("in the group", len(call("GET", f"/v1/betaGroups/{g['id']}/betaTesters?limit=200").get("data", [])))
 bs = call("GET", f"/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=5").get("data", [])
 print("builds", [(b["attributes"]["version"], b["attributes"]["processingState"]) for b in bs])
 ok = next((b["id"] for b in bs if b["attributes"]["processingState"] == "VALID"), None)
