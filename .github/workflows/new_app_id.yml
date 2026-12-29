@@ -1,0 +1,32 @@
+name: New App ID
+# registers a Bundle ID in the developer account and shows whether an app record exists; nothing else is touched
+on:
+  workflow_dispatch:
+    inputs:
+      bundle: {description: "Bundle ID", required: true}
+      name: {description: "Name in the developer account (latin letters)", required: true}
+permissions:
+  contents: read
+jobs:
+  id:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install "pyjwt[crypto]" requests
+      - shell: python
+        env:
+          BUNDLE: ${{ inputs.bundle }}
+          NAME: ${{ inputs.name }}
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY || secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+        run: |
+          import base64, os, sys, time, jwt, requests
+          K = os.environ["ASC_KEY"]; K = K if "BEGIN" in K else base64.b64decode(K).decode()
+          N = os.environ["BUNDLE"]; B = "https://api.appstoreconnect.apple.com/v1/"
+          t = jwt.encode({"iss": "2efa1fdb-7232-421a-98ed-f4e2a5c3df5b", "iat": int(time.time()), "exp": int(time.time()) + 600, "aud": "appstoreconnect-v1"}, K, algorithm="ES256", headers={"kid": "3N7MNRNQAB"})
+          H = {"Authorization": "Bearer " + t}
+          have = [b for b in requests.get(B + "bundleIds", headers=H, params={"filter[identifier]": N, "limit": 200}).json()["data"] if b["attributes"]["identifier"] == N]
+          if have: print("App ID is already there")
+          else:
+              r = requests.post(B + "bundleIds", headers=H, json={"data": {"type": "bundleIds", "attributes": {"identifier": N, "name": os.environ["NAME"], "platform": "IOS"}}})
+              print("App ID", r.status_code, "created" if r.status_code == 201 else r.text[:500])
+              if r.status_code != 201: sys.exit(1)
+          print("app records:", len(requests.get(B + "apps", headers=H, params={"filter[bundleId]": N}).json()["data"]))
