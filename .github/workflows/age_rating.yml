@@ -1,0 +1,34 @@
+name: Age rating answers
+# shows the unanswered questions of the age rating in all apps; with write=yes answers "no" to location sharing, dating and the under-13 social media control. Nothing is submitted.
+on:
+  workflow_dispatch:
+    inputs:
+      write: {description: "yes = answer, no = only look", default: "no"}
+permissions:
+  contents: read
+jobs:
+  age:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install -q "pyjwt[crypto]" requests
+      - shell: python
+        env:
+          WRITE: ${{ inputs.write }}
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY || secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+        run: |
+          import base64, os, time, jwt, requests
+          K = os.environ["ASC_KEY"]; K = K if "BEGIN" in K else base64.b64decode(K).decode()
+          B = "https://api.appstoreconnect.apple.com/v1/"
+          t = jwt.encode({"iss": "2efa1fdb-7232-421a-98ed-f4e2a5c3df5b", "iat": int(time.time()), "exp": int(time.time()) + 900, "aud": "appstoreconnect-v1"}, K, algorithm="ES256", headers={"kid": "3N7MNRNQAB"})
+          H = {"Authorization": "Bearer " + t}
+          OPT = {"kidsAgeBand", "gracRatingClassificationNumber", "developerAgeRatingInfoUrl", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride"}
+          for a in requests.get(B + "apps?limit=50", headers=H).json()["data"]:
+              for i in requests.get(B + f"apps/{a['id']}/appInfos", headers=H).json()["data"]:
+                  r = requests.get(B + f"appInfos/{i['id']}/ageRatingDeclaration", headers=H).json().get("data")
+                  if not r: continue
+                  at = r["attributes"]; no = [k for k, v in at.items() if v is None and k not in OPT]
+                  print("##", a["attributes"]["name"], "|", i["attributes"].get("state") or i["attributes"].get("appStoreState"), "| empty:", no, "| yes:", [k for k, v in at.items() if v not in (None, False, "NONE") and k not in OPT])
+                  todo = {k: False for k in no if k in ("locationSharing", "datingAndRelationships", "dating", "socialMediaAgeRestricted", "socialMedia") or "ocation" in k}
+                  if os.environ["WRITE"] == "yes" and todo:
+                      p = requests.patch(B + f"ageRatingDeclarations/{r['id']}", headers=H, json={"data": {"type": "ageRatingDeclarations", "id": r["id"], "attributes": todo}})
+                      print("   ", sorted(todo), p.status_code, "" if p.status_code < 300 else p.text[:400])
