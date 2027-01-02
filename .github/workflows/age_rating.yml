@@ -28,6 +28,7 @@ jobs:
                   if not r: continue
                   at = r["attributes"]; no = [k for k, v in at.items() if v is None and k not in OPT]
                   print("##", a["attributes"]["name"], "|", i["attributes"].get("state") or i["attributes"].get("appStoreState"), "| empty:", no, "| yes:", [k for k, v in at.items() if v not in (None, False, "NONE") and k not in OPT])
+                  if a["id"] in ("6855420446", "6836888868"): print("## KEYS", sorted(at))
                   todo = {k: False for k in no if k in ("locationSharing", "datingAndRelationships", "dating", "socialMediaAgeRestricted", "socialMedia") or "ocation" in k}
                   if os.environ["WRITE"] == "yes" and todo:
                       p = requests.patch(B + f"ageRatingDeclarations/{r['id']}", headers=H, json={"data": {"type": "ageRatingDeclarations", "id": r["id"], "attributes": todo}})
